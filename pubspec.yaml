@@ -1,6 +1,6 @@
 name: home_library
-description: Домашня бібліотека: облік книг, розбір CSV, перевірка записів і об'єктна модель.
-version: 2.0.0
+description: Домашня бібліотека — облік книг, розбір CSV, перевірка записів і об'єктна модель.
+version: 3.0.0
 repository: https://github.com/arseniizatolokin-code/home_library
 
 environment:
