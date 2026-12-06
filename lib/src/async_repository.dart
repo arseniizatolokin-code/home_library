@@ -67,6 +67,12 @@ class AsyncRepository<T extends Identifiable> {
     return _items.remove(id) != null;
   }
 
+  /// Повертає всі сутності у порядку додавання.
+  Future<List<T>> loadAll() async {
+    await Future<void>.delayed(delay);
+    return _items.values.toList();
+  }
+
   /// Видаляє всі сутності.
   Future<void> clear() async {
     await Future<void>.delayed(delay);

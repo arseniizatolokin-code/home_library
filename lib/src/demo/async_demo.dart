@@ -1,19 +1,23 @@
+/// Демонстрація Future, Stream та ізолятів (лабораторна робота 3).
+library;
+
 import 'dart:async';
 
-import 'package:home_library/async_experiments.dart';
-import 'package:home_library/async_repository.dart';
-import 'package:home_library/book_events.dart';
-import 'package:home_library/book_parser.dart';
-import 'package:home_library/heavy_work.dart';
-import 'package:home_library/sample_data.dart';
-import 'package:home_library/stream_experiments.dart';
+import '../async_experiments.dart';
+import '../async_repository.dart';
+import '../book_events.dart';
+import '../book_parser.dart';
+import '../heavy_work.dart';
+import '../sample_data.dart';
+import '../stream_experiments.dart';
 
 /// Скільки книг беремо з вхідних даних для демонстрації.
 const demoBooks = 3;
 
 String _ms(Duration duration) => '${duration.inMilliseconds} мс';
 
-Future<void> main() async {
+/// Виконує демонстрацію лабораторної роботи 3 та друкує результат.
+Future<void> runAsyncDemo() async {
   final books = rawBooks
       .map(parseLine)
       .map((result) => result.book)

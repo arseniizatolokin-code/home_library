@@ -59,6 +59,40 @@ class const Book({
 
   static final _cache = <String, Book>{};
 
+  /// Створює книгу з розібраного JSON-об'єкта [json].
+  ///
+  /// Типи полів перевіряються явно: помилка типу стає [FormatException]
+  /// з назвою поля, а не [TypeError] у випадковому місці програми.
+  /// Дата прочитання (`null` або рядок `РРРР-ММ-ДД`) необов'язкова.
+  factory Book.fromJson(Map<String, Object?> json) {
+    final dateText = _optionalField<String>(json, 'readDate');
+    final readDate = dateText == null ? null : parseStrictDate(dateText);
+    if (dateText != null && readDate == null) {
+      throw FormatException('некоректна дата: "$dateText"');
+    }
+    return Book(
+      author: _requiredField<String>(json, 'author'),
+      title: _requiredField<String>(json, 'title'),
+      year: _requiredField<int>(json, 'year'),
+      pages: _requiredField<int>(json, 'pages'),
+      genre: _requiredField<String>(json, 'genre'),
+      readDate: readDate,
+    );
+  }
+
+  /// Перетворює книгу на JSON-об'єкт; дата записується як `РРРР-ММ-ДД`.
+  Map<String, Object?> toJson() {
+    final date = readDate;
+    return {
+      'author': author,
+      'title': title,
+      'year': year,
+      'pages': pages,
+      'genre': genre,
+      'readDate': date == null ? null : isoDate(date),
+    };
+  }
+
   /// Ідентифікатор для сховища: автор, назва та рік видання.
   @override
   String get id => '$author|$title|$year';
@@ -128,4 +162,27 @@ class const Book({
 
   @override
   String toString() => 'Book($author, «$title», $year)';
+}
+
+T _requiredField<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T) {
+    return value;
+  }
+  if (value == null) {
+    throw FormatException('немає поля "$key"');
+  }
+  throw FormatException(
+    'поле "$key" має тип ${value.runtimeType}, очікувався $T',
+  );
+}
+
+T? _optionalField<T>(Map<String, Object?> json, String key) {
+  final value = json[key];
+  if (value is T?) {
+    return value;
+  }
+  throw FormatException(
+    'поле "$key" має тип ${value.runtimeType}, очікувався $T',
+  );
 }
