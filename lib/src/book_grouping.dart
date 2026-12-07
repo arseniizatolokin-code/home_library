@@ -19,7 +19,8 @@ Map<String, List<Book>> groupByGenre(List<Book> books) {
 
 /// Обчислює кількість книг і середню кількість сторінок для кожної групи.
 ///
-/// Порожні групи пропускаються, щоб уникнути ділення на нуль.
+/// [groupByGenre] порожніх груп не створює, але мапа може прийти ззовні,
+/// тому порожні групи пропускаються, щоб не ділити на нуль.
 Map<String, GenreStats> statsByGenre(Map<String, List<Book>> groups) => {
   for (final MapEntry(:key, :value) in groups.entries)
     if (value.isNotEmpty)

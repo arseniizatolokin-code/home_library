@@ -145,20 +145,15 @@ class const Book({
     );
   }
 
-  /// Дві книги рівні, якщо рівні всі їхні поля.
+  /// Дві книги рівні, якщо збігається [id]: автор, назва та рік.
+  ///
+  /// Так `==` узгоджено з `Repository`: два видання однієї книги з різним
+  /// обсягом чи жанром — той самий елемент і в сховищі, і в `Set`.
   @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is Book &&
-          author == other.author &&
-          title == other.title &&
-          year == other.year &&
-          pages == other.pages &&
-          genre == other.genre &&
-          readDate == other.readDate;
+  bool operator ==(Object other) => other is Book && id == other.id;
 
   @override
-  int get hashCode => Object.hash(author, title, year, pages, genre, readDate);
+  int get hashCode => id.hashCode;
 
   @override
   String toString() => 'Book($author, «$title», $year)';

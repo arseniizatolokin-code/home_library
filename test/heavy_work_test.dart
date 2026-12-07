@@ -1,4 +1,4 @@
-import 'package:home_library/heavy_work.dart';
+import 'package:home_library/home_library.dart';
 import 'package:test/test.dart';
 
 void main() {

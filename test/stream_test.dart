@@ -1,8 +1,6 @@
 import 'dart:async';
 
-import 'package:home_library/book.dart';
-import 'package:home_library/book_events.dart';
-import 'package:home_library/stream_experiments.dart';
+import 'package:home_library/home_library.dart';
 import 'package:test/test.dart';
 
 /// Книга для тестів.

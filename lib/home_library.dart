@@ -1,0 +1,34 @@
+/// Домашня бібліотека: модель, сховища, консольний застосунок і HTTP-сервіс.
+library;
+
+export 'src/api/book_api.dart';
+export 'src/async_experiments.dart';
+export 'src/async_repository.dart';
+export 'src/book.dart';
+export 'src/book_analytics.dart';
+export 'src/book_closures.dart';
+export 'src/book_dates.dart';
+export 'src/book_events.dart';
+export 'src/book_extensions.dart';
+export 'src/book_grouping.dart';
+export 'src/book_parser.dart';
+export 'src/book_report.dart';
+export 'src/book_sorting.dart';
+export 'src/book_text.dart';
+export 'src/book_validator.dart';
+export 'src/cli/cli_context.dart';
+export 'src/cli/commands.dart';
+export 'src/cli/exit_codes.dart';
+export 'src/cli/runner.dart';
+export 'src/edition.dart';
+export 'src/hash_experiment.dart';
+export 'src/heavy_work.dart';
+export 'src/reading_status.dart';
+export 'src/repository.dart';
+export 'src/sample_data.dart';
+export 'src/server/http_helpers.dart';
+export 'src/server/library_service.dart';
+export 'src/server/server.dart';
+export 'src/storage/csv_file.dart';
+export 'src/storage/json_storage.dart';
+export 'src/stream_experiments.dart';
