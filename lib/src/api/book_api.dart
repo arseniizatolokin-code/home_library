@@ -58,7 +58,7 @@ class BookApiClient {
     );
     final response = await _client.get(
       uri,
-      headers: {'user-agent': 'home_library/4.0 (навчальний проєкт)'},
+      headers: {'user-agent': 'home_library/4.0 (student project)'},
     );
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw ApiException(response.statusCode, uri);
