@@ -1,45 +1,49 @@
 # home_library
 
-Консольна програма мовою Dart для лабораторної роботи 1 («Функції та обробка
-колекцій»). Предметна область, варіант 1: **домашня бібліотека**. Програма
-розбирає вхідні рядки про книги, перевіряє значення на допустимі діапазони,
-групує й сортує книги та друкує звіт.
+Навчальний проєкт мовою Dart (предметна область, варіант 1: **домашня
+бібліотека**). З кожною лабораторною роботою він ріс: функції та колекції (ЛР1),
+об'єктна модель (ЛР2), асинхронність і ізоляти (ЛР3), а в ЛР4 став повноцінним
+пакетом із консольним застосунком, роботою з JSON і зовнішнім REST API та
+власним HTTP-сервісом на shelf.
 
 Основна сутність: книга (автор, назва, рік видання, кількість сторінок, жанр,
 дата прочитання).
 
 ## Запуск
 
+Потрібен Dart SDK 3.13 або новіший.
+
 ```
 dart pub get
-dart run
+dart run bin/home_library.dart --help        # довідка та список команд
+dart run bin/home_library.dart list          # книги з data/library.json
+dart run bin/server.dart --port 8080         # HTTP-сервіс
 dart analyze
 dart format .
+dart test
 ```
 
-Потрібен Dart SDK 3.13 або новіший. Перевірено: `dart analyze` без зауважень,
-`dart format .` нічого не змінює.
+Докладно про команди й маршрути сервісу — в розділі «Лабораторна робота 4».
 
 ## Структура
 
 ```
-bin/home_library.dart      точка входу: збирає результат і друкує його
-lib/book_parser.dart       тип Book, розбір рядка та дати
-lib/book_validator.dart    перевірка діапазонів значень
-lib/book_analytics.dart    конвеєри where / map / fold
-lib/book_grouping.dart     групування за жанром і агрегати груп
-lib/book_sorting.dart      сортування за двома критеріями
-lib/book_report.dart       текстовий звіт на StringBuffer
-lib/book_closures.dart     замикання: фабрика предикатів, лічильник
-lib/book_text.dart         регулярний вираз, маскування дати
-lib/book_dates.dart        арифметика дат
-lib/sample_data.dart       вхідні дані (23 рядки, з них 4 пошкоджені)
-analysis_options.yaml      правила аналізатора
+bin/home_library.dart   точка входу консольного застосунку (лише виклик runCli)
+bin/server.dart         точка входу HTTP-сервісу (лише виклик runServer)
+lib/home_library.dart   фасад пакета: export усього публічного API
+lib/src/                реалізація (книга, розбір, аналітика, сховища, потоки)
+lib/src/storage/        JSON-сховище, потокове читання CSV
+lib/src/api/            клієнт зовнішнього REST API (Open Library)
+lib/src/cli/            команди, розбір аргументів, коди завершення
+lib/src/server/         обробники shelf, проміжні обробники, запуск
+lib/src/demo/           демонстрації ЛР1–ЛР3 (команди demo та async-demo)
+test/                   модульні тести
+analysis_options.yaml   правила аналізатора
 ```
 
-Логіку винесено в `lib/`, а `bin/` лише викликає її й друкує результат: так
-функції можна буде перевіряти модульними тестами (вимога з лабораторної
-роботи 3) без запуску програми.
+Логіку тримають у `lib/`, а `bin/` лише викликає її: код із `bin/` неможливо
+імпортувати, а отже й протестувати. Реалізацію ховають у `lib/src/`, а назовні
+віддає фасад `lib/home_library.dart`.
 
 ## Обґрунтування рішень
 
@@ -101,16 +105,46 @@ analysis_options.yaml      правила аналізатора
 
 ## Залежності з pub.dev
 
-Залежностей часу виконання немає. У `dev_dependencies` залишено лише те, що
-додає шаблон `dart create -t console`:
+| Пакет | Розділ | Навіщо | Альтернативи |
+|---|---|---|---|
+| `args` | dependencies | розбір аргументів: `CommandRunner`, команди, опції, автоматична довідка | ручний розбір `List<String>` (багато коду й помилок), `cli_script` |
+| `path` | dependencies | шляхи через `p.join`, а не склеюванням рядків (різні роздільники в Windows і Linux) | `dart:io` `Platform.pathSeparator` (незручно) |
+| `http` | dependencies | GET-запит до зовнішнього REST API через `http.Client`; `MockClient` для тестів | `HttpClient` з `dart:io` (низькорівневий), `dio` (зайвий для одного запиту) |
+| `shelf` | dependencies | основа HTTP-сервісу: `Request`, `Response`, `Pipeline`, `Middleware` | `dart:io` `HttpServer` напряму (без проміжних обробників), `dart_frog`, `serverpod` (важчі) |
+| `shelf_router` | dependencies | маршрути з параметрами (`/items/<id>`) | ручний `switch` за шляхом |
+| `lints` | dev_dependencies | набір правил `recommended.yaml` | `flutter_lints`, `very_good_analysis` |
+| `test` | dev_dependencies | модульні тести | `package:test` — стандарт для Dart |
 
-| Пакет | Навіщо | Альтернативи |
-|---|---|---|
-| `lints` | набір правил для `analysis_options.yaml` (`recommended.yaml`), вимога методички | `flutter_lints` (розрахований на Flutter), `very_good_analysis` (суворіший, але нав'язує додаткові правила) |
-| `test` | запуск модульних тестів; використовується в лабораторній роботі 3 (`test/`, `dart test`) | `package:test` є стандартним вибором для Dart; альтернатив у проєкті не розглядалося |
+`test` лежить у `dev_dependencies`: він потрібен лише під час розроблення, і
+користувач пакета не мусить його встановлювати. Решта пакетів потрібна коду з
+`lib/` під час роботи, тому вони в `dependencies`.
 
 Пакет `collection` не підключено: `firstOrNull` і `lastOrNull` доступні в
 `dart:core` з Dart 3.0, а групування реалізовано власною функцією.
+
+### Дерево залежностей і оновлення (ЛР4)
+
+`dart pub deps -s list` показує 5 прямих залежностей, 2 пакети в
+`dev_dependencies` і 46 транзитивних, разом 53 пакети. Для роботи програми
+потрібні 5 прямих і 12 транзитивних: `async`, `collection`, `http_parser`,
+`meta`, `web`, `string_scanner`, `source_span`, `term_glyph`, `typed_data`,
+`stack_trace`, `stream_channel`, `http_methods`. Решту (34 пакети) приносить
+лише `test`.
+
+`dart pub outdated` на 07.12.2026: усі прямі залежності й `dev_dependencies`
+мають останні версії. Чотири транзитивні пакети з `test` були застарілими
+в `pubspec.lock`:
+
+| Пакет | Було | Стало | Рішення |
+|---|---|---|---|
+| `cli_util` | 0.6.0 | 0.6.2 | оновив командою `dart pub upgrade`: це виправлення, обмеження сумісні |
+| `coverage` | 1.16.0 | 1.16.2 | оновив: патч-версія, потрібен лише для тестів |
+| `shelf_packages_handler` | 3.0.2 | 3.0.3 | оновив: патч-версія |
+| `shelf_static` | 1.2.0 | 1.2.1 | оновив: патч-версія |
+
+Після оновлення `dart analyze` без зауважень, усі тести проходять. Прямі
+залежності я не фіксував на точні версії: обмеження `^` у `pubspec.yaml`
+дозволяють сумісні оновлення, а `pubspec.lock` закріплює відтворюваний набір.
 
 ## Вживання `!`, `late`, `dynamic` і приведення типів
 
@@ -135,12 +169,12 @@ analysis_options.yaml      правила аналізатора
 
 | Файл | Що в ньому |
 |---|---|
-| `lib/book.dart` | незмінний клас `Book` (первинний конструктор), `Book.fromCsv`, фабрика `Book.cached`, `==` і `hashCode` |
-| `lib/edition.dart` | запечатаний `Edition` з трьома підтипами, домішка `Downloadable`, `switch` без `default` |
-| `lib/book_extensions.dart` | метод розширення `shortAuthor` на `String` |
-| `lib/repository.dart` | `Repository<T extends Identifiable>` |
-| `lib/reading_status.dart` | перелічення `ReadingStatus` з членами, `switch` з охоронцем `when`, запис у результаті |
-| `lib/hash_experiment.dart` | експеримент: `==` без `hashCode` |
+| `lib/src/book.dart` | незмінний клас `Book` (первинний конструктор), `Book.fromCsv`, фабрика `Book.cached`, `==` і `hashCode` |
+| `lib/src/edition.dart` | запечатаний `Edition` з трьома підтипами, домішка `Downloadable`, `switch` без `default` |
+| `lib/src/book_extensions.dart` | метод розширення `shortAuthor` на `String` |
+| `lib/src/repository.dart` | `Repository<T extends Identifiable>` |
+| `lib/src/reading_status.dart` | перелічення `ReadingStatus` з членами, `switch` з охоронцем `when`, запис у результаті |
+| `lib/src/hash_experiment.dart` | експеримент: `==` без `hashCode` |
 
 Рішення:
 
@@ -161,17 +195,17 @@ analysis_options.yaml      правила аналізатора
 
 ## Лабораторна робота 3: асинхронність, потоки, ізоляти
 
-Запуск: `dart run bin/async_demo.dart` (демонстрація всіх експериментів) і
-`dart test` (21 тест).
+Запуск: `dart run bin/home_library.dart async-demo` (демонстрація всіх
+експериментів) і `dart test`.
 
 | Файл | Що в ньому |
 |---|---|
-| `lib/async_repository.dart` | `AsyncRepository<T>`: `load`, `save`, `delete`, `require`, генератор `watchAll`; `NotFoundException` |
-| `lib/async_experiments.dart` | забутий `await`, час послідовно й одночасно, `Future.wait` і `.wait`, помилка без `await` |
-| `lib/book_events.dart` | події `BookEvent`, `LibraryEvents` на `StreamController`, конвеєр `where`–`map`–`take` |
-| `lib/stream_experiments.dart` | лінивість `async*`, помилка в потоці, `await for` і `listen`, види підписки |
-| `lib/heavy_work.dart` | підрахунок простих чисел, `Isolate.run`, глобальна змінна в ізоляті |
-| `bin/async_demo.dart` | точка входу з усіма експериментами |
+| `lib/src/async_repository.dart` | `AsyncRepository<T>`: `load`, `save`, `delete`, `require`, генератор `watchAll`; `NotFoundException` |
+| `lib/src/async_experiments.dart` | забутий `await`, час послідовно й одночасно, `Future.wait` і `.wait`, помилка без `await` |
+| `lib/src/book_events.dart` | події `BookEvent`, `LibraryEvents` на `StreamController`, конвеєр `where`–`map`–`take` |
+| `lib/src/stream_experiments.dart` | лінивість `async*`, помилка в потоці, `await for` і `listen`, види підписки |
+| `lib/src/heavy_work.dart` | підрахунок простих чисел, `Isolate.run`, глобальна змінна в ізоляті |
+| `lib/src/demo/async_demo.dart` | демонстрація всіх експериментів (команда `async-demo`) |
 | `test/*_test.dart` | модульні тести сховища, потоків і ізолята |
 
 Рішення:
@@ -188,13 +222,106 @@ analysis_options.yaml      правила аналізатора
   підписки, зберігаються в буфері. Широкомовний потік вмикається параметром
   `broadcast`.
 - Кожен результат `listen()` зберігається й скасовується явно
-  (`consumeWithListen`, `listenTwice`, `bin/async_demo.dart`).
+  (`consumeWithListen`, `listenTwice`, `lib/src/demo/async_demo.dart`).
 - Ізолят застосовано лише для `countPrimes`: це справді важке синхронне
   обчислення. Замикання для `Isolate.run` оголошено в окремій функції, щоб воно
   захоплювало тільки `limit`, а не весь контекст разом із таймером.
 - У тестах `setUp` очищає й наповнює спільне сховище, тому `late` не потрібен.
 - `!`, `late`, `dynamic` у цій роботі не використовуються.
 - Нових залежностей немає: `test` уже був у `dev_dependencies`.
+
+## Лабораторна робота 4: пакет, JSON, REST API, shelf
+
+### Консольний застосунок
+
+Загальна опція `--file`/`-f` задає JSON-файл (за замовчуванням
+`data/library.json`; шлях будується через `p.join`).
+
+| Команда | Опції | Що робить |
+|---|---|---|
+| `list` | `--genre`, `--sort title\|year\|pages`, `--unread` | показує книги з файлу |
+| `add` | `--author`, `--title`, `--year`, `--pages`, `--genre`, `--read-date` | додає книгу після перевірки значень |
+| `import` | `--csv` | читає CSV через `openRead()` рядок за рядком і додає книги |
+| `generate` | `--csv`, `--count` | створює великий CSV для перевірки імпорту |
+| `fetch <запит>` | `--limit`, `--save` | шукає книги в Open Library, за бажанням зберігає |
+| `demo`, `async-demo` | — | демонстрації ЛР1–ЛР3 |
+
+Приклад:
+
+```
+dart run bin/home_library.dart add -a "Іван Багряний" -t "Тигролови" -y 1944 -p 352 -g пригоди
+dart run bin/home_library.dart list --sort year
+dart run bin/home_library.dart fetch "ukrainian literature" --limit 5 --save
+```
+
+Коди завершення (`ExitCodes`): 0 — успіх, 64 — неправильні аргументи,
+65 — некоректні дані, 69 — немає з'єднання, 74 — помилка файлу, 76 — сервер
+відповів не 2xx. Помилки друкуються в stderr, код встановлюється через
+`exitCode`.
+
+Три рівні відмов мережі: немає з'єднання (`SocketException` або
+`ClientException`, код 69), код відповіді не 2xx (`ApiException`, код 76),
+некоректне тіло відповіді (`FormatException`, код 65). `http.Client`
+створюється в команді й закривається в `finally`.
+
+### HTTP-сервіс
+
+```
+dart run bin/server.dart --port 8080 --file data/library.json
+```
+
+| Маршрут | Відповіді |
+|---|---|
+| `GET /items?genre=&author=&minPages=&maxPages=&read=&sort=` | 200 — масив книг; 400 — некоректний параметр |
+| `GET /items/<id>` | 200 — книга; 404 — немає такої |
+| `POST /items` (тіло JSON) | 201 — створено (заголовок `Location`); 400 — некоректне тіло чи значення; 409 — така книга вже є |
+
+`<id>` — короткий стабільний ключ (FNV-1a від `автор|назва|рік`, 8
+шістнадцяткових цифр), який повертається в полі `id`: кирилицю й пробіли
+в адресі підставляти не треба. Усі відповіді мають
+`content-type: application/json; charset=utf-8`. Проміжний обробник
+`requestLogger` пише рядок на кожен запит, `errorGuard` перетворює
+неочікуваний виняток на 500.
+
+### Рішення
+
+- `Book.fromJson` перевіряє типи через `is`, а не `as`: помилка типу стає
+  `FormatException` з назвою поля, а не `TypeError`. Кодогенерації немає.
+- Обробники сервісу й команди приймають залежності ззовні (`CliContext`,
+  `LibraryService`): мережу в тестах підміняє `MockClient`, а сервіс
+  викликається без сокета з об'єктом `Request`.
+- `AsyncRepository` із ЛР3 повторно використано як сховище сервісу.
+- `!`, `late`, `dynamic` у новому коді не використовуються.
+- Заголовок `user-agent` містить лише ASCII: перша версія мала кирилицю й
+  `http` відхилив її (`Invalid HTTP header field value`). Помилку я побачив
+  під час реального запуску `fetch`, тести з `MockClient` її не ловили.
+- Секрети: застосунок не потребує ключів. `.gitignore` містить `.dart_tool/`,
+  `build/`, `data/` та `.env`.
+
+### Вимірювання
+
+Запуск `list` на маленькому файлі (2 книги), `Measure-Command`, Windows:
+
+| Спосіб | Час |
+|---|---|
+| `dart run bin/home_library.dart` | 865 мс |
+| `build\home_library.exe` (`dart compile exe`) | 26 і 19 мс (два запуски) |
+
+Скомпільований файл стартує приблизно в 35–45 разів швидше, бо `dart run`
+щоразу збирає та запускає програму через JIT. На файлі зі 200 000 книг
+(`generate --count 200000`, потім `import`) `list` займає 3126 мс через
+`dart run` і 2130 мс через `.exe`: там час іде на розбір JSON, а не на запуск.
+Команда `import` читає CSV потоком (`openRead`, `LineSplitter`), тому файл не
+завантажується в пам'ять цілком: 200 000 рядків, 0 помилок.
+
+### Перевірка вручну
+
+`dart run bin/server.dart --file data/demo.json` і `curl -i`: `GET /items` 200,
+`?genre=` 200 з однією книгою, `/items/<id>` 200, `/items/zzzz` 404, `POST` з
+некоректним тілом 400 (`немає поля "author"`), коректний `POST` 201 із
+`Location`, повторний `POST` 409. Журнал сервера містить метод, шлях, код і
+час відповіді кожного запиту. `fetch tolkien --limit 5` повернув п'ять книг
+з Open Library.
 
 ## Історія змін
 
@@ -220,4 +347,4 @@ analysis_options.yaml      правила аналізатора
 2. 29.11 — забутий `await`, `Future.wait` і `.wait`, помилка без `await`, тести сховища.
 3. 01.12 — `StreamController`, генератор `async*`, помилки в потоці, види підписки, тести потоків.
 4. 05.12 — важке обчислення в `Isolate.run`, глобальна змінна в ізоляті.
-5. 06.12 — демонстрація `bin/async_demo.dart`, README, CHANGELOG, мітка `lab3`.
+5. 06.12 — демонстрація `async_demo.dart`, README, CHANGELOG, мітка `lab3`.
