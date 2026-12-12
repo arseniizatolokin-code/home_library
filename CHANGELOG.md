@@ -1,3 +1,12 @@
+## 4.0.0
+
+- ЛР4: структура пакета (`lib/src/`, фасад `lib/home_library.dart`),
+  `toJson`/`fromJson`, збереження в JSON, потокове читання CSV, команди
+  `args`, клієнт Open Library, HTTP-сервіс на shelf, нові тести.
+- Зміна: файли з `lib/` переміщено до `lib/src/`; імпортувати слід
+  `package:home_library/home_library.dart`.
+- Зміна: демонстрації ЛР1–ЛР3 доступні командами `demo` і `async-demo`.
+
 ## 3.0.0
 
 - ЛР3: `AsyncRepository`, експерименти з `Future`, `Stream` і `Isolate`,
